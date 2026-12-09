@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>擲筊求籤</title>
-<meta name="claude:search" content="線上擲筊求籤小遊戲，有一位愛虧人的台式漫畫廟公陪你。寫下想問的事，擲筊請示、搖籤筒抽籤、擲筊確認，再看直式籤詩和廟公依問題類別的解籤。有筊杯翻轉、竹籤彈出、籤紙展開等動畫和木頭碰撞、磬聲音效。籤詩為自創，僅供娛樂。">
+<title>線上求籤</title>
+<meta name="claude:search" content="線上求籤小遊戲，有一位愛虧人的台式漫畫廟公陪你。寫下想問的事，搖籤筒抽籤，看直式籤詩和廟公依問題類別的解籤，有搖籤聲和翻籤動畫。">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -85,7 +85,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.talkbox:focus-v
 </head>
 <body>
 <main>
-<h1 class="kai">擲筊求籤</h1>
+<h1 class="kai">線上求籤</h1>
 
 <div class="stage" id="stage">
 <div class="glow"></div><div class="beam"></div>
@@ -118,7 +118,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.talkbox:focus-v
 <label class="l" for="q">具體想問什麼</label>
 <textarea id="q" maxlength="120" placeholder="例如：下個月要不要換工作？"></textarea>
 
-<button class="go kai" id="ask">擲筊請示</button>
+<button class="go kai" id="ask">搖籤筒求籤</button>
 </section>
 
 <section class="step" id="s1" hidden>
@@ -218,11 +218,8 @@ $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 function keyword(q){for(const g of L.關鍵字)if(g.k.some(k=>q.includes(k)))return pick(g.say);return null}
 $('ask').addEventListener('click',async()=>{if(busy||!L)return;ac();const q=$('q').value.trim();
 if(!q){speak(pick(L.請先寫問題),'tease');$('q').focus();return}
-lock(true);const kw=keyword(q);if(kw&&fails===0&&$('ask').textContent==='擲筊請示'){await speak(kw,'tease');await wait(500)}
-speak('好，誠心想著你的問題……擲！','think');const r=await toss();
-if(r==='聖'){fails=0;burst();bell(0,.35);await speak(pick(L.擲筊.聖),'wow');$('ask').textContent='擲筊請示';await wait(600);mode('tong');rest();show('s1');speak(pick(L.搖籤),'think')}
-else{fails++;thud(0,.4);await speak(fails>=3?pick(L.擲筊.連續失敗):pick(L.擲筊[r]),r==='笑'?'tease':'think');$('ask').textContent='再擲一次'}
-lock(false)});
+lock(true);const kw=keyword(q);if(kw){await speak(kw,'tease');await wait(500)}
+lock(false);$('draw').click()});
 $('draw').addEventListener('click',async()=>{if(busy)return;lock(true);speak(pick(L.搖籤),'think');await shakeTong();
 picked=pick(Q);$('tag').textContent='第'+num(picked.n)+'籤';$('tag').animate([{transform:'scale(0)',opacity:0},{transform:'scale(1.2)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:RM?1:420,fill:'forwards'});
 await speak('第 '+picked.n+' 籤！就是這支，神明幫你挑好了，來看看寫什麼。','wow');await wait(300);await reveal();lock(false)});
@@ -246,9 +243,9 @@ await wait(900);bell(0,.45);await speak(pick(L.看籤[lv]),lv.startsWith('上')?
 $('jie').addEventListener('click',async()=>{if(busy)return;lock(true);const who=$('nm').value.trim();
 $('tb').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
 await speak((who?who+'，':'')+picked.jie[cat],'think');$('jie').hidden=true;$('bye').hidden=false;lock(false)});
-$('bye').addEventListener('click',async()=>{if(busy)return;picked=null;fails=0;mode('bei');rest();show('s0');$('q').value='';window.scrollTo({top:0,behavior:RM?'auto':'smooth'});await speak(pick(L.送客),'hi')});
+$('bye').addEventListener('click',async()=>{if(busy)return;picked=null;fails=0;mode('tong');rest();show('s0');$('q').value='';window.scrollTo({top:0,behavior:RM?'auto':'smooth'});await speak(pick(L.送客),'hi')});
 /* ---------- 載入 ---------- */
-mode('bei');rest();setFace('hi');
+mode('tong');rest();setFace('hi');
 Promise.all([fetch('data/qian.json').then(r=>r.json()),fetch('data/lines.json').then(r=>r.json())]).then(([q,l])=>{Q=q;L=l;speak(pick(L.開場),'hi')}).catch(()=>{$('say').textContent='資料載入失敗，請重新整理頁面。'});
 }
 </script>
