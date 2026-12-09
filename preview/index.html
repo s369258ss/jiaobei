@@ -59,6 +59,7 @@ label.l{display:block;font-size:14px;color:var(--mute);margin:10px 0 6px}
 label.l:first-child{margin-top:0}
 input,textarea{width:100%;font:16px inherit;font-family:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
 textarea{min-height:70px;resize:vertical}
+.each{margin:12px 0 0;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:15px;line-height:1.6}.each dt{color:var(--red);font-weight:700;white-space:nowrap}.each dd{margin:0}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:transparent;color:var(--ink);font:15px inherit;font-family:inherit;cursor:pointer}
 .chips button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
@@ -111,10 +112,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.talkbox:focus-v
 <div class="talkbox kai" id="tb" tabindex="0" role="button" aria-label="廟公說的話，點一下跳過"><span class="who">廟公</span><p id="say" aria-live="polite">…</p><span class="nx">▼</span></div>
 
 <section class="step" id="s0">
-<label class="l">想問哪方面</label>
-<div class="chips" id="cats"></div>
-<label class="l" for="q">具體想問什麼</label>
-<textarea id="q" maxlength="120" placeholder="例如：下個月要不要換工作？"></textarea>
+<p style="margin:0;text-align:center;color:var(--mute)">心裡默念想問的事，準備好就按下去。</p>
 
 <button class="go kai" id="ask">搖籤筒求籤</button>
 </section>
@@ -135,6 +133,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.talkbox:focus-v
 <div class="qian kai" id="qian"><div class="qhead" id="qh"></div><div class="poem" id="poem"></div></div>
 <p class="gist" id="gist"></p>
 <button class="go kai" id="jie">請廟公解籤</button>
+<dl class="each" id="each" hidden></dl>
 <button class="go alt kai" id="bye" hidden>謝謝阿伯，再求一支</button>
 </section>
 
@@ -213,13 +212,8 @@ setTimeout(()=>{clack(0,.8,1.6);thud(0,.3);shakeStage(2);burst();bell(.1,.3);set
 function show(id){['s0','s1','s2','s3'].forEach(s=>$(s).hidden=s!==id)}
 function lock(v){busy=v;document.querySelectorAll('.go').forEach(b=>b.disabled=v)}
 function num(n){const d='〇一二三四五六七八九';return n<10?d[n]:n===10?'十':n<20?'十'+d[n%10]:d[Math.floor(n/10)]+'十'+(n%10?d[n%10]:'')}
-$('cats').innerHTML=CATS.map(c=>'<button type="button" aria-pressed="'+(c===cat)+'">'+c+'</button>').join('');
-$('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.textContent;[...$('cats').children].forEach(x=>x.setAttribute('aria-pressed',x===b));clack(0,.25,2.2)});
 function keyword(q){for(const g of L.關鍵字)if(g.k.some(k=>q.includes(k)))return pick(g.say);return null}
-$('ask').addEventListener('click',async()=>{if(busy||!L)return;ac();const q=$('q').value.trim();
-if(!q){speak(pick(L.請先寫問題),'tease');$('q').focus();return}
-lock(true);const kw=keyword(q);if(kw){await speak(kw,'tease');await wait(500)}
-lock(false);$('draw').click()});
+$('ask').addEventListener('click',()=>{if(busy||!L)return;ac();$('draw').click()});
 $('draw').addEventListener('click',async()=>{if(busy)return;lock(true);speak(pick(L.搖籤),'think');await shakeTong();
 picked=pick(Q);$('tag').textContent='第'+num(picked.n)+'籤';$('tag').animate([{transform:'scale(0)',opacity:0},{transform:'scale(1.2)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:RM?1:420,fill:'forwards'});
 await speak('第 '+picked.n+' 籤！就是這支，神明幫你挑好了，來看看寫什麼。','wow');await wait(300);await reveal();lock(false)});
@@ -242,8 +236,8 @@ rustle(.9);$('qian').animate([{clipPath:'inset(0 0 100% 0)'},{clipPath:'inset(0 
 await wait(900);bell(0,.45);await speak(pick(L.看籤[lv]),lv.startsWith('上')?'wow':'think')}
 $('jie').addEventListener('click',async()=>{if(busy)return;lock(true);laugh(3);await wait(900);
 $('tb').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
-await speak(picked.jie[cat],'think');$('jie').hidden=true;$('bye').hidden=false;lock(false)});
-$('bye').addEventListener('click',async()=>{if(busy)return;picked=null;fails=0;mode('tong');rest();show('s0');$('q').value='';window.scrollTo({top:0,behavior:RM?'auto':'smooth'});await speak(pick(L.送客),'hi')});
+$('each').innerHTML=Object.entries(picked.jie).filter(([k])=>k!=='其他').map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('');await speak(picked.jie['其他'],'think');$('each').hidden=false;$('jie').hidden=true;$('bye').hidden=false;lock(false)});
+$('bye').addEventListener('click',async()=>{if(busy)return;picked=null;fails=0;$('each').hidden=true;mode('tong');rest();show('s0');window.scrollTo({top:0,behavior:RM?'auto':'smooth'});await speak(pick(L.送客),'hi')});
 /* ---------- 載入 ---------- */
 mode('tong');rest();setFace('hi');
 Promise.all([fetch('data/qian.json').then(r=>r.json()),fetch('data/lines.json').then(r=>r.json())]).then(([q,l])=>{Q=q;L=l;speak(pick(L.開場),'hi')}).catch(()=>{$('say').textContent='資料載入失敗，請重新整理頁面。'});
