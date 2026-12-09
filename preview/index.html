@@ -149,7 +149,11 @@ const FACE={hi:'img/mg_hi.png',tease:'img/mg_tease.png',think:'img/mg_think.png'
 let Q=[],L=null,cat='其他',picked=null,need=1,got=0,busy=false,fails=0;
 const pick=a=>a[Math.floor(Math.random()*a.length)];
 /* ---------- 聲音（全部即時合成） ---------- */
-let AC=null,M=null,NB=null,muted=false;try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+let AC=null,M=null,NB=null,muted=localStorage.getItem('qianMute')==='1';
+const KEEP=new Audio('snd/silence.mp3');KEEP.loop=true;KEEP.preload='auto';
+function keep(on){try{if(on&&!muted&&!document.hidden)KEEP.play().catch(()=>{});else KEEP.pause()}catch(e){}}
+document.addEventListener('visibilitychange',()=>keep(!document.hidden));
+['touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{keep(true);if(AC&&AC.state==='suspended')AC.resume()},{passive:true}));try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
 const LAUGH=[1,2,3,4,5].map(i=>{const a=new Audio('snd/l'+i+'.mp3');a.preload='auto';a.volume=.9;return a});let lastLaugh=0;
 function laugh(i){if(muted)return;const now=Date.now();if(i===undefined){if(now-lastLaugh<5000)return;i=Math.floor(Math.random()*LAUGH.length)}lastLaugh=now;const a=LAUGH[i];try{a.currentTime=0;a.play().catch(()=>{})}catch(e){}}
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C();M=AC.createGain();M.gain.value=muted?0:.9;M.connect(AC.destination);NB=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const d=NB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}if(AC.state==='suspended')AC.resume();return AC}
@@ -162,7 +166,7 @@ function bell(when=0,vol=.5){const a=ac();if(!a)return;const t=a.currentTime+whe
 function rattle(dur){for(let i=0;i<46;i++)clack(Math.random()*dur,.18+Math.random()*.2,2+Math.random()*1.2)}
 function rustle(dur=.8){const a=ac();if(!a)return;const t=a.currentTime;const s=a.createBufferSource();s.buffer=NB;s.loop=true;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;const g=a.createGain();g.gain.setValueAtTime(.0001,t);for(let k=0;k<8;k++)g.gain.linearRampToValueAtTime(.05+Math.random()*.12,t+dur*k/8+.03);g.gain.linearRampToValueAtTime(.0001,t+dur);s.connect(hp).connect(g).connect(M);s.start(t);s.stop(t+dur+.05)}
 function blip(){const a=ac();if(!a||muted)return;const t=a.currentTime;const o=a.createOscillator();o.type='sine';o.frequency.value=210+Math.random()*60;const g=a.createGain();env(g,t,.05,.05);o.connect(g).connect(M);o.start(t);o.stop(t+.06)}
-$('mute').addEventListener('click',()=>{muted=!muted;if(M)M.gain.value=muted?0:.9;$('mute').setAttribute('aria-pressed',muted);$('mute').setAttribute('aria-label',muted?'打開聲音':'關閉聲音');$('wav').style.display=muted?'none':'';$('xx').style.display=muted?'':'none'});
+$('mute').addEventListener('click',()=>{muted=!muted;localStorage.setItem('qianMute',muted?'1':'0');keep(!muted);if(M)M.gain.value=muted?0:.9;$('mute').setAttribute('aria-pressed',muted);$('mute').setAttribute('aria-label',muted?'打開聲音':'關閉聲音');$('wav').style.display=muted?'none':'';$('xx').style.display=muted?'':'none'});
 /* ---------- 廟公 ---------- */
 const mgi=$('mgi');let face='';
 Object.values(FACE).forEach(s=>{const i=new Image();i.src=s});
@@ -239,7 +243,7 @@ $('tb').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
 $('each').innerHTML=Object.entries(picked.jie).filter(([k])=>k!=='其他').map(([k,v])=>'<dt>'+k+'</dt><dd>'+v+'</dd>').join('');await speak(picked.jie['其他'],'think');$('each').hidden=false;$('jie').hidden=true;$('bye').hidden=false;lock(false)});
 $('bye').addEventListener('click',async()=>{if(busy)return;picked=null;fails=0;$('each').hidden=true;mode('tong');rest();show('s0');window.scrollTo({top:0,behavior:RM?'auto':'smooth'});await speak(pick(L.送客),'hi')});
 /* ---------- 載入 ---------- */
-mode('tong');rest();setFace('hi');
+mode('tong');rest();setFace('hi');$('mute').setAttribute('aria-pressed',muted);$('mute').setAttribute('aria-label',muted?'打開聲音':'關閉聲音');
 Promise.all([fetch('data/qian.json').then(r=>r.json()),fetch('data/lines.json').then(r=>r.json())]).then(([q,l])=>{Q=q;L=l;speak(pick(L.開場),'hi')}).catch(()=>{$('say').textContent='資料載入失敗，請重新整理頁面。'});
 }
 </script>
