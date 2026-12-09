@@ -117,7 +117,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,.talkbox:focus-v
 <div class="chips" id="cats"></div>
 <label class="l" for="q">具體想問什麼</label>
 <textarea id="q" maxlength="120" placeholder="例如：下個月要不要換工作？"></textarea>
-<label class="tog"><input type="checkbox" id="strict">傳統規矩：抽到籤要連續三個聖筊才算數</label>
+
 <button class="go kai" id="ask">擲筊請示</button>
 </section>
 
@@ -225,8 +225,8 @@ else{fails++;thud(0,.4);await speak(fails>=3?pick(L.擲筊.連續失敗):pick(L.
 lock(false)});
 $('draw').addEventListener('click',async()=>{if(busy)return;lock(true);speak(pick(L.搖籤),'think');await shakeTong();
 picked=pick(Q);$('tag').textContent='第'+num(picked.n)+'籤';$('tag').animate([{transform:'scale(0)',opacity:0},{transform:'scale(1.2)',opacity:1},{transform:'scale(1)',opacity:1}],{duration:RM?1:420,fill:'forwards'});
-need=$('strict').checked?3:1;got=0;dots();$('s2t').textContent=need>1?'第 '+picked.n+' 籤跳出來了。要連續三個聖筊，才算神明確認。':'第 '+picked.n+' 籤跳出來了。擲出聖筊，就代表神明確認。';
-$('confirm').hidden=false;$('redraw').hidden=true;show('s2');await speak('第 '+picked.n+' 籤！來，擲筊問問神明是不是這支。','hi');lock(false)});
+await speak('第 '+picked.n+' 籤！就是這支，神明幫你挑好了，來看看寫什麼。','wow');await wait(300);await reveal();lock(false)});
+
 function dots(){$('dots').innerHTML=need>1?Array.from({length:need},(_,i)=>'<i class="'+(i<got?'on':'')+'"></i>').join(''):''}
 $('confirm').addEventListener('click',async()=>{if(busy)return;lock(true);const r=await toss();
 if(r==='聖'){got++;dots();burst();bell(0,got>=need?.55:.3);
